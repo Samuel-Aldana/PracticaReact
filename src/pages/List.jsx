@@ -16,7 +16,7 @@ const matchesAccess = (game, access) => {
   })
 }
 
-const List = () => {
+const List = ({ favoritesOnly = false }) => {
   const [games, setGames] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -48,10 +48,13 @@ const List = () => {
     loadGames()
   }, [])
 
-  const categories = [...new Set(games.map((game) => game.category))]
-  const difficulties = [...new Set(games.map((game) => game.difficulty))]
+  const sourceGames = favoritesOnly
+    ? games.filter((game) => game.favorite)
+    : games
+  const categories = [...new Set(sourceGames.map((game) => game.category))]
+  const difficulties = [...new Set(sourceGames.map((game) => game.difficulty))]
   const text = search.trim().toLowerCase()
-  const filteredGames = games.filter(
+  const filteredGames = sourceGames.filter(
     (game) =>
       game.title.toLowerCase().includes(text) &&
       (category === 'Todas' || game.category === category) &&
@@ -78,8 +81,14 @@ const List = () => {
   return (
     <main className="min-h-screen bg-[#0b0b0f]">
       <div className="mx-auto max-w-5xl px-5 py-12">
-        <h1 className="text-3xl font-bold text-white">Juegos</h1>
-        <p className="mt-3 text-gray-400">Explora los juegos del catálogo.</p>
+        <h1 className="text-3xl font-bold text-white">
+          {favoritesOnly ? 'Favoritos' : 'Juegos'}
+        </h1>
+        <p className="mt-3 text-gray-400">
+          {favoritesOnly
+            ? 'Tus juegos favoritos guardados en el catálogo.'
+            : 'Explora los juegos del catálogo.'}
+        </p>
 
         {loading && (
           <div
@@ -102,11 +111,19 @@ const List = () => {
 
         {!loading && !error && games.length === 0 && (
           <p className="mt-8 rounded-lg border border-purple-900 p-5 text-gray-300">
-            Todavía no hay juegos en el catálogo.
+            {favoritesOnly
+              ? 'Todavía no hay juegos favoritos.'
+              : 'Todavía no hay juegos en el catálogo.'}
           </p>
         )}
 
-        {!loading && !error && games.length > 0 && (
+        {!loading && !error && games.length > 0 && sourceGames.length === 0 && (
+          <p className="mt-8 rounded-lg border border-purple-900 p-5 text-gray-300">
+            Todavía no hay juegos favoritos. Puedes añadirlos desde el detalle.
+          </p>
+        )}
+
+        {!loading && !error && sourceGames.length > 0 && (
           <>
             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-sm text-gray-300">
@@ -181,7 +198,7 @@ const List = () => {
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-gray-400">
-                {filteredGames.length} de {games.length} juegos
+                {filteredGames.length} de {sourceGames.length} juegos
               </p>
               <button
                 type="button"

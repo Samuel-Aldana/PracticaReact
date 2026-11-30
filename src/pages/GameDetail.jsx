@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLoaderData, useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 import Card from '../components/Card'
-import { deleteGame } from '../services/gamesApi'
+import { deleteGame, setGameFavorite } from '../services/gamesApi'
 
 const formatRequirements = (requirements = []) =>
   requirements.length
@@ -19,6 +19,30 @@ const GameDetail = () => {
   const navigate = useNavigate()
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [favoriteState, setFavoriteState] = useState({
+    id: game.id,
+    value: game.favorite,
+  })
+  const [savingFavorite, setSavingFavorite] = useState(false)
+  const [favoriteError, setFavoriteError] = useState('')
+  const favorite =
+    favoriteState.id === game.id ? favoriteState.value : game.favorite
+
+  const handleFavorite = async () => {
+    setFavoriteError('')
+    setSavingFavorite(true)
+    try {
+      const updated = await setGameFavorite(game.id, !favorite)
+      setFavoriteState({ id: game.id, value: updated.favorite })
+      toast.success(
+        updated.favorite ? 'Añadido a favoritos' : 'Quitado de favoritos',
+      )
+    } catch {
+      setFavoriteError('No pudimos guardar el favorito. Inténtalo de nuevo.')
+    } finally {
+      setSavingFavorite(false)
+    }
+  }
 
   const handleDelete = async () => {
     if (!window.confirm(`¿Eliminar "${game.title}" del catálogo?`)) return
@@ -49,6 +73,19 @@ const GameDetail = () => {
         </Link>
         <h1 className="mt-6 text-3xl font-bold text-white">{game.title}</h1>
         <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={handleFavorite}
+            disabled={savingFavorite}
+            aria-pressed={Boolean(favorite)}
+            className="rounded-lg border border-purple-700 px-4 py-2 font-semibold text-purple-300 hover:bg-purple-950 disabled:opacity-50"
+          >
+            {savingFavorite
+              ? 'Guardando...'
+              : favorite
+                ? '★ Quitar de favoritos'
+                : '☆ Añadir a favoritos'}
+          </button>
           <Link
             to={`/games/edit/${game.id}`}
             className="inline-block rounded-lg bg-purple-700 px-4 py-2 font-semibold text-white hover:bg-purple-600"
@@ -67,6 +104,11 @@ const GameDetail = () => {
         {deleteError && (
           <p role="alert" className="mt-3 text-sm text-red-300">
             {deleteError}
+          </p>
+        )}
+        {favoriteError && (
+          <p role="alert" className="mt-3 text-sm text-red-300">
+            {favoriteError}
           </p>
         )}
         <div className="mt-6 rounded-xl border border-purple-900 bg-zinc-900 p-6">

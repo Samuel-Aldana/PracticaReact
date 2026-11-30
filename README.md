@@ -1,6 +1,6 @@
 # WikiGame
 
-WikiGame es un catálogo de videojuegos hecho con React. Reúne información de juegos y sus desbloqueables; permite consultar la portada, el listado y el detalle, y añadir y editar juegos con sus pasos y formas de pago. La aplicación usa `games.json` como base de datos simulada mediante JSON Server.
+WikiGame es un catálogo de videojuegos hecho con React. Reúne información de juegos y sus desbloqueables; permite consultar la portada, el listado, el detalle y los favoritos, además de añadir y editar juegos con sus pasos y formas de pago. La aplicación usa `games.json` como base de datos simulada mediante JSON Server.
 
 ## Instalar y ejecutar
 
@@ -23,8 +23,8 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - [ ] RF-09: revisión de diseño responsivo.
 - [x] RF-10: búsqueda por título y filtros combinados por categoría, dificultad y acceso a desbloqueables.
 - [x] RF-11: filas dinámicas para desbloqueables, pasos y opciones de pago.
-- [ ] RF-12: favoritos persistentes.
-- [ ] RF-13: validación con mensajes junto a los campos.
+- [x] RF-12: favoritos guardados en JSON Server y página para consultarlos.
+- [x] RF-13: validación con mensajes junto a los campos del formulario.
 - [ ] RF-14: hay paginación local después de filtrar; falta conectarla a `_page` y `_per_page` de JSON Server.
 - [ ] Retos opcionales de React 19.
 
@@ -38,7 +38,9 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - Cada desbloqueable muestra sus propios pasos y las formas de pago guardadas en `paymentOptions`; las cantidades se presentan con su moneda.
 - El mismo formulario sirve para crear y editar. En edición, el `loader` carga los datos antes de mostrarlo; al guardar se usa `PUT` y se conservan `id`, `favorite` y `createdAt`. Cada desbloqueable tiene sus propios pasos y puede tener varios pagos, cada uno con varios recursos o monedas. Si no se añade ningún pago, se guarda como gratis. Las cantidades y el año se convierten a número; los identificadores de las filas solo se usan en el formulario y no se envían a la API. El formulario solo navega al detalle cuando la API confirma que guardó el juego.
 - El botón de eliminar pide confirmación antes de enviar `DELETE`. Si el servidor confirma, aparece un aviso y se vuelve al listado, que solicita los juegos actualizados. Si falla, el detalle permanece abierto y muestra el error.
-- Favoritos y retos de React 19 están pendientes; aquí se explicará su implementación cuando estén terminados.
+- El botón de favoritos usa `PATCH` para guardar el cambio. La ruta `/games/favorite` muestra solo los juegos marcados; después de recargar, la API conserva esa selección.
+- El formulario muestra errores al intentar guardar y los actualiza mientras se corrigen los campos. Comprueba textos, año, pasos y cantidades de los recursos antes de enviar la petición.
+- Los retos opcionales de React 19 están pendientes.
 
 ## Capturas de pantalla
 

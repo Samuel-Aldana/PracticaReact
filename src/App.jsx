@@ -30,6 +30,7 @@ const router = createBrowserRouter([
         element: <Home />,
       },
       { path: 'games', element: <List /> },
+      { path: 'games/favorite', element: <List favoritesOnly /> },
       { path: 'games/add', element: <AddGame /> },
       {
         path: 'games/edit/:id',

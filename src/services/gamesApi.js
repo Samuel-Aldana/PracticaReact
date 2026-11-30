@@ -24,3 +24,14 @@ export const deleteGame = async (id) => {
   const response = await fetch(`/api/games/${id}`, { method: 'DELETE' })
   if (!response.ok) throw new Error('No se pudo eliminar el juego')
 }
+
+export const setGameFavorite = async (id, favorite) => {
+  const response = await fetch(`/api/games/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ favorite }),
+  })
+
+  if (!response.ok) throw new Error('No se pudo actualizar el favorito')
+  return response.json()
+}

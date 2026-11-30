@@ -19,6 +19,9 @@ const Navbar = () => {
           <NavLink to="/games" end className={linkClass}>
             Juegos
           </NavLink>
+          <NavLink to="/games/favorite" className={linkClass}>
+            Favoritos
+          </NavLink>
           <NavLink to="/games/add" className={linkClass}>
             Añadir
           </NavLink>

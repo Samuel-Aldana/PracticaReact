@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
+import FieldError from './FieldError'
 import UnlockableFields from './UnlockableFields'
 
 const initialForm = {
@@ -78,6 +79,59 @@ const accessTypeFor = (options) => {
   return hasReal ? 'De pago' : 'Gratis (moneda del juego)'
 }
 
+const validate = (form, unlockables) => {
+  const errors = {}
+  const requiredFields = {
+    title: 'Escribe el título.',
+    category: 'Escribe la categoría.',
+    description: 'Escribe la descripción.',
+    authorName: 'Escribe el nombre del autor.',
+    authorCompany: 'Escribe la empresa.',
+    authorBio: 'Escribe la biografía.',
+  }
+
+  for (const [field, message] of Object.entries(requiredFields)) {
+    if (!form[field].trim()) errors[field] = message
+  }
+
+  const year = Number(form.releaseYear)
+  if (
+    !form.releaseYear ||
+    !Number.isInteger(year) ||
+    year < 1950 ||
+    year > 2100
+  ) {
+    errors.releaseYear = 'Escribe un año entre 1950 y 2100.'
+  }
+
+  unlockables.forEach((item) => {
+    if (!item.name.trim())
+      errors[`unlock-name-${item.id}`] = 'Escribe el nombre.'
+    if (!item.location.trim())
+      errors[`unlock-location-${item.id}`] = 'Escribe dónde se consigue.'
+    if (!item.purpose.trim())
+      errors[`unlock-purpose-${item.id}`] = 'Escribe para qué sirve.'
+
+    item.steps.forEach((step) => {
+      if (!step.text.trim()) errors[`step-${step.id}`] = 'Escribe este paso.'
+    })
+
+    item.paymentOptions.forEach((option) => {
+      option.requirements.forEach((requirement) => {
+        const amount = Number(requirement.amount)
+        if (!requirement.amount || !Number.isFinite(amount) || amount <= 0)
+          errors[`payment-amount-${requirement.id}`] =
+            'Escribe una cantidad mayor que cero.'
+        if (!requirement.currency.trim())
+          errors[`payment-currency-${requirement.id}`] =
+            'Escribe la moneda o recurso.'
+      })
+    })
+  })
+
+  return errors
+}
+
 const GameForm = ({ initialGame, onSave }) => {
   const navigate = useNavigate()
   const editing = Boolean(initialGame)
@@ -87,6 +141,8 @@ const GameForm = ({ initialGame, onSave }) => {
   )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const errors = submitted ? validate(form, unlockables) : {}
 
   const handleChange = (event) => {
     setForm({ ...form, [event.target.name]: event.target.value })
@@ -111,13 +167,8 @@ const GameForm = ({ initialGame, onSave }) => {
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
-
-    if (
-      unlockables.some((item) => item.steps.some((step) => !step.text.trim()))
-    ) {
-      setError('Cada paso debe tener una descripción.')
-      return
-    }
+    setSubmitted(true)
+    if (Object.keys(validate(form, unlockables)).length > 0) return
 
     const game = {
       ...(editing ? { id: initialGame.id } : {}),
@@ -179,7 +230,7 @@ const GameForm = ({ initialGame, onSave }) => {
             : 'Completa los datos para compartir un juego.'}
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+        <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-8">
           <section className="rounded-xl border border-purple-900 bg-zinc-900 p-6">
             <h2 className="mb-5 text-xl font-bold text-white">
               Datos del juego
@@ -192,9 +243,11 @@ const GameForm = ({ initialGame, onSave }) => {
                   name="title"
                   value={form.title}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.title)}
                   required
                   className={inputClass}
                 />
+                <FieldError message={errors.title} />
               </label>
               <label htmlFor="category" className="text-sm text-gray-300">
                 Categoría
@@ -203,9 +256,11 @@ const GameForm = ({ initialGame, onSave }) => {
                   name="category"
                   value={form.category}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.category)}
                   required
                   className={inputClass}
                 />
+                <FieldError message={errors.category} />
               </label>
               <label htmlFor="difficulty" className="text-sm text-gray-300">
                 Dificultad
@@ -231,9 +286,11 @@ const GameForm = ({ initialGame, onSave }) => {
                   name="releaseYear"
                   value={form.releaseYear}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.releaseYear)}
                   required
                   className={inputClass}
                 />
+                <FieldError message={errors.releaseYear} />
               </label>
               <label htmlFor="mode" className="text-sm text-gray-300">
                 Modo
@@ -275,10 +332,12 @@ const GameForm = ({ initialGame, onSave }) => {
                 name="description"
                 value={form.description}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.description)}
                 required
                 rows="4"
                 className={inputClass}
               />
+              <FieldError message={errors.description} />
             </label>
           </section>
 
@@ -288,6 +347,7 @@ const GameForm = ({ initialGame, onSave }) => {
               unlockable={item}
               number={index + 1}
               canRemove={unlockables.length > 1}
+              errors={errors}
               onChange={(changes) => updateUnlockable(item.id, changes)}
               onRemove={() =>
                 setUnlockables((current) =>
@@ -316,9 +376,11 @@ const GameForm = ({ initialGame, onSave }) => {
                   name="authorName"
                   value={form.authorName}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.authorName)}
                   required
                   className={inputClass}
                 />
+                <FieldError message={errors.authorName} />
               </label>
               <label htmlFor="authorCompany" className="text-sm text-gray-300">
                 Empresa
@@ -327,9 +389,11 @@ const GameForm = ({ initialGame, onSave }) => {
                   name="authorCompany"
                   value={form.authorCompany}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.authorCompany)}
                   required
                   className={inputClass}
                 />
+                <FieldError message={errors.authorCompany} />
               </label>
             </div>
             <label
@@ -342,13 +406,20 @@ const GameForm = ({ initialGame, onSave }) => {
                 name="authorBio"
                 value={form.authorBio}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.authorBio)}
                 required
                 rows="3"
                 className={inputClass}
               />
+              <FieldError message={errors.authorBio} />
             </label>
           </section>
 
+          {Object.keys(errors).length > 0 && (
+            <p role="alert" className="text-sm text-red-300">
+              Revisa los campos marcados antes de guardar.
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-sm text-red-300">
               {error}

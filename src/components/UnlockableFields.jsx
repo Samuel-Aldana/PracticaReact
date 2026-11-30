@@ -1,3 +1,5 @@
+import FieldError from './FieldError'
+
 const inputClass =
   'mt-1 w-full rounded-lg border border-purple-900 bg-zinc-900 px-3 py-2 text-white'
 
@@ -5,6 +7,7 @@ const UnlockableFields = ({
   unlockable,
   number,
   canRemove,
+  errors,
   onChange,
   onRemove,
 }) => {
@@ -49,9 +52,11 @@ const UnlockableFields = ({
             id={`unlock-name-${unlockable.id}`}
             value={unlockable.name}
             onChange={(event) => onChange({ name: event.target.value })}
+            aria-invalid={Boolean(errors[`unlock-name-${unlockable.id}`])}
             required
             className={inputClass}
           />
+          <FieldError message={errors[`unlock-name-${unlockable.id}`]} />
         </label>
         <label
           htmlFor={`unlock-location-${unlockable.id}`}
@@ -62,9 +67,11 @@ const UnlockableFields = ({
             id={`unlock-location-${unlockable.id}`}
             value={unlockable.location}
             onChange={(event) => onChange({ location: event.target.value })}
+            aria-invalid={Boolean(errors[`unlock-location-${unlockable.id}`])}
             required
             className={inputClass}
           />
+          <FieldError message={errors[`unlock-location-${unlockable.id}`]} />
         </label>
       </div>
       <label
@@ -76,10 +83,12 @@ const UnlockableFields = ({
           id={`unlock-purpose-${unlockable.id}`}
           value={unlockable.purpose}
           onChange={(event) => onChange({ purpose: event.target.value })}
+          aria-invalid={Boolean(errors[`unlock-purpose-${unlockable.id}`])}
           required
           rows="3"
           className={inputClass}
         />
+        <FieldError message={errors[`unlock-purpose-${unlockable.id}`]} />
       </label>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
@@ -111,9 +120,11 @@ const UnlockableFields = ({
                 id={`step-${step.id}`}
                 value={step.text}
                 onChange={(event) => changeStep(step.id, event.target.value)}
+                aria-invalid={Boolean(errors[`step-${step.id}`])}
                 required
                 className={inputClass}
               />
+              <FieldError message={errors[`step-${step.id}`]} />
             </label>
             {unlockable.steps.length > 1 && (
               <button
@@ -231,8 +242,14 @@ const UnlockableFields = ({
                           ),
                         })
                       }
+                      aria-invalid={Boolean(
+                        errors[`payment-amount-${requirement.id}`],
+                      )}
                       required
                       className={inputClass}
+                    />
+                    <FieldError
+                      message={errors[`payment-amount-${requirement.id}`]}
                     />
                   </label>
                   <label
@@ -252,9 +269,15 @@ const UnlockableFields = ({
                           ),
                         })
                       }
+                      aria-invalid={Boolean(
+                        errors[`payment-currency-${requirement.id}`],
+                      )}
                       placeholder={option.type === 'game' ? 'Geo' : 'COP'}
                       required
                       className={inputClass}
+                    />
+                    <FieldError
+                      message={errors[`payment-currency-${requirement.id}`]}
                     />
                   </label>
                   {option.requirements.length > 1 && (
