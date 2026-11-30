@@ -1,4 +1,5 @@
 import FieldError from './FieldError'
+import Input from './Input'
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-purple-900 bg-zinc-900 px-3 py-2 text-white'
@@ -48,7 +49,7 @@ const UnlockableFields = ({
           className="text-sm text-gray-300"
         >
           Nombre
-          <input
+          <Input
             id={`unlock-name-${unlockable.id}`}
             value={unlockable.name}
             onChange={(event) => onChange({ name: event.target.value })}
@@ -63,7 +64,7 @@ const UnlockableFields = ({
           className="text-sm text-gray-300"
         >
           Dónde se consigue
-          <input
+          <Input
             id={`unlock-location-${unlockable.id}`}
             value={unlockable.location}
             onChange={(event) => onChange({ location: event.target.value })}
@@ -116,7 +117,7 @@ const UnlockableFields = ({
               className="min-w-0 flex-1 text-sm text-gray-300"
             >
               Paso {index + 1}
-              <input
+              <Input
                 id={`step-${step.id}`}
                 value={step.text}
                 onChange={(event) => changeStep(step.id, event.target.value)}
@@ -227,7 +228,7 @@ const UnlockableFields = ({
                     className="min-w-28 flex-1 text-sm text-gray-300"
                   >
                     Cantidad {requirementIndex + 1}
-                    <input
+                    <Input
                       id={`payment-amount-${requirement.id}`}
                       type="number"
                       min="0.01"
@@ -257,7 +258,7 @@ const UnlockableFields = ({
                     className="min-w-28 flex-1 text-sm text-gray-300"
                   >
                     Moneda o recurso
-                    <input
+                    <Input
                       id={`payment-currency-${requirement.id}`}
                       value={requirement.currency}
                       onChange={(event) =>

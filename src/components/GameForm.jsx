@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 import FieldError from './FieldError'
+import Input from './Input'
 import UnlockableFields from './UnlockableFields'
 
 const initialForm = {
@@ -81,18 +82,8 @@ const accessTypeFor = (options) => {
 
 const validate = (form, unlockables) => {
   const errors = {}
-  const requiredFields = {
-    title: 'Escribe el título.',
-    category: 'Escribe la categoría.',
-    description: 'Escribe la descripción.',
-    authorName: 'Escribe el nombre del autor.',
-    authorCompany: 'Escribe la empresa.',
-    authorBio: 'Escribe la biografía.',
-  }
-
-  for (const [field, message] of Object.entries(requiredFields)) {
-    if (!form[field].trim()) errors[field] = message
-  }
+  if (!form.title.trim()) errors.title = 'Escribe el título.'
+  if (!form.category.trim()) errors.category = 'Escribe la categoría.'
 
   const year = Number(form.releaseYear)
   if (
@@ -103,6 +94,7 @@ const validate = (form, unlockables) => {
   ) {
     errors.releaseYear = 'Escribe un año entre 1950 y 2100.'
   }
+  if (!form.description.trim()) errors.description = 'Escribe la descripción.'
 
   unlockables.forEach((item) => {
     if (!item.name.trim())
@@ -129,6 +121,11 @@ const validate = (form, unlockables) => {
     })
   })
 
+  if (!form.authorName.trim())
+    errors.authorName = 'Escribe el nombre del autor.'
+  if (!form.authorCompany.trim()) errors.authorCompany = 'Escribe la empresa.'
+  if (!form.authorBio.trim()) errors.authorBio = 'Escribe la biografía.'
+
   return errors
 }
 
@@ -143,6 +140,8 @@ const GameForm = ({ initialGame, onSave }) => {
   const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const errors = submitted ? validate(form, unlockables) : {}
+  const formRef = useRef(null)
+  const titleRef = useRef(null)
 
   const handleChange = (event) => {
     setForm({ ...form, [event.target.name]: event.target.value })
@@ -168,7 +167,12 @@ const GameForm = ({ initialGame, onSave }) => {
     event.preventDefault()
     setError('')
     setSubmitted(true)
-    if (Object.keys(validate(form, unlockables)).length > 0) return
+    const firstError = Object.keys(validate(form, unlockables))[0]
+    if (firstError) {
+      if (firstError === 'title') titleRef.current?.focus()
+      else formRef.current?.querySelector(`[id="${firstError}"]`)?.focus()
+      return
+    }
 
     const game = {
       ...(editing ? { id: initialGame.id } : {}),
@@ -220,6 +224,11 @@ const GameForm = ({ initialGame, onSave }) => {
 
   return (
     <main className="min-h-screen bg-[#0b0b0f]">
+      <title>
+        {editing
+          ? `Editar ${initialGame.title} · WikiGame`
+          : 'Añadir juego · WikiGame'}
+      </title>
       <div className="mx-auto max-w-3xl px-5 py-12">
         <h1 className="text-3xl font-bold text-white">
           {editing ? 'Editar juego' : 'Añadir juego'}
@@ -230,7 +239,12 @@ const GameForm = ({ initialGame, onSave }) => {
             : 'Completa los datos para compartir un juego.'}
         </p>
 
-        <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-8">
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          noValidate
+          className="mt-8 space-y-8"
+        >
           <section className="rounded-xl border border-purple-900 bg-zinc-900 p-6">
             <h2 className="mb-5 text-xl font-bold text-white">
               Datos del juego
@@ -238,8 +252,9 @@ const GameForm = ({ initialGame, onSave }) => {
             <div className="grid gap-4 sm:grid-cols-2">
               <label htmlFor="title" className="text-sm text-gray-300">
                 Título
-                <input
+                <Input
                   id="title"
+                  ref={titleRef}
                   name="title"
                   value={form.title}
                   onChange={handleChange}
@@ -251,7 +266,7 @@ const GameForm = ({ initialGame, onSave }) => {
               </label>
               <label htmlFor="category" className="text-sm text-gray-300">
                 Categoría
-                <input
+                <Input
                   id="category"
                   name="category"
                   value={form.category}
@@ -278,7 +293,7 @@ const GameForm = ({ initialGame, onSave }) => {
               </label>
               <label htmlFor="releaseYear" className="text-sm text-gray-300">
                 Año de lanzamiento
-                <input
+                <Input
                   id="releaseYear"
                   type="number"
                   min="1950"
@@ -371,7 +386,7 @@ const GameForm = ({ initialGame, onSave }) => {
             <div className="grid gap-4 sm:grid-cols-2">
               <label htmlFor="authorName" className="text-sm text-gray-300">
                 Nombre
-                <input
+                <Input
                   id="authorName"
                   name="authorName"
                   value={form.authorName}
@@ -384,7 +399,7 @@ const GameForm = ({ initialGame, onSave }) => {
               </label>
               <label htmlFor="authorCompany" className="text-sm text-gray-300">
                 Empresa
-                <input
+                <Input
                   id="authorCompany"
                   name="authorCompany"
                   value={form.authorCompany}

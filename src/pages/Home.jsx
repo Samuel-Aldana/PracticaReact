@@ -16,6 +16,7 @@ const Home = () => {
     .slice(0, 3)
   return (
     <main className="min-h-screen bg-[#0b0b0f]">
+      <title>Inicio · WikiGame</title>
       <div className="mx-auto max-w-5xl px-5 pb-16">
         <Hero />
 

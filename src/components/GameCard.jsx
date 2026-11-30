@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Card from './Card'
+import FavoriteButton from './FavoriteButton'
 
-const GameCard = ({ game }) => {
+const GameCard = ({ game, onFavoriteSaved }) => {
   const [expanded, setExpanded] = useState(false)
   const description = game.description ?? ''
   const isLong = description.length > 150
@@ -32,6 +33,7 @@ const GameCard = ({ game }) => {
           {expanded ? 'Ver menos' : 'Ver más'}
         </button>
       )}
+      <FavoriteButton game={game} onSaved={onFavoriteSaved} compact />
       <Link
         to={`/games/detalle/${game.id}`}
         className="mt-4 block font-semibold text-purple-400 hover:text-purple-300"

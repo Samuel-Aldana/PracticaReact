@@ -6,6 +6,9 @@ const GameError = () => {
 
   return (
     <main className="min-h-screen bg-[#0b0b0f]">
+      <title>
+        {notFound ? 'Juego no encontrado' : 'Error de carga'} · WikiGame
+      </title>
       <div className="mx-auto max-w-5xl px-5 py-12">
         <h1 className="text-3xl font-bold text-white">
           {notFound ? 'Juego no encontrado' : 'No pudimos cargar el juego'}

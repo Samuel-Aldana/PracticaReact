@@ -8,11 +8,11 @@ const Navbar = () => {
 
   return (
     <nav className="border-b border-purple-900 bg-black">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <NavLink to="/" className="text-xl font-bold text-white">
           WikiGame
         </NavLink>
-        <div className="flex gap-6 text-sm">
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm sm:gap-x-6">
           <NavLink to="/" end className={linkClass}>
             Inicio
           </NavLink>

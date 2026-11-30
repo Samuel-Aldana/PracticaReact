@@ -20,11 +20,19 @@ const List = ({ favoritesOnly = false }) => {
   const [games, setGames] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [pageError, setPageError] = useState('')
+  const [updating, setUpdating] = useState(true)
+  const [serverPage, setServerPage] = useState({
+    data: [],
+    items: 0,
+    pages: 1,
+  })
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('Todas')
   const [difficulty, setDifficulty] = useState('Todas')
   const [access, setAccess] = useState('all')
   const [page, setPage] = useState(1)
+  const useLocalPagination = favoritesOnly || access !== 'all'
 
   useEffect(() => {
     const loadGames = async () => {
@@ -48,8 +56,46 @@ const List = ({ favoritesOnly = false }) => {
     loadGames()
   }, [])
 
+  useEffect(() => {
+    if (useLocalPagination) return
+
+    const controller = new AbortController()
+    const loadPage = async () => {
+      setUpdating(true)
+      setPageError('')
+
+      const params = new URLSearchParams({
+        _page: String(page),
+        _per_page: String(PAGE_SIZE),
+      })
+      if (search.trim()) params.set('title:contains', search.trim())
+      if (category !== 'Todas') params.set('category', category)
+      if (difficulty !== 'Todas') params.set('difficulty', difficulty)
+
+      try {
+        const response = await fetch(`/api/games?${params}`, {
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error('No se pudo cargar la página')
+
+        const result = await response.json()
+        if (!Array.isArray(result.data))
+          throw new Error('La respuesta paginada no es válida')
+        setServerPage(result)
+      } catch {
+        if (!controller.signal.aborted)
+          setPageError('No pudimos cargar esta página. Inténtalo de nuevo.')
+      } finally {
+        if (!controller.signal.aborted) setUpdating(false)
+      }
+    }
+
+    loadPage()
+    return () => controller.abort()
+  }, [page, search, category, difficulty, useLocalPagination])
+
   const sourceGames = favoritesOnly
-    ? games.filter((game) => game.favorite)
+    ? games.filter((game) => game.favorite === true)
     : games
   const categories = [...new Set(sourceGames.map((game) => game.category))]
   const difficulties = [...new Set(sourceGames.map((game) => game.difficulty))]
@@ -61,11 +107,17 @@ const List = ({ favoritesOnly = false }) => {
       (difficulty === 'Todas' || game.difficulty === difficulty) &&
       matchesAccess(game, access),
   )
-  const totalPages = Math.ceil(filteredGames.length / PAGE_SIZE)
-  const visibleGames = filteredGames.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
-  )
+  const totalItems = useLocalPagination
+    ? filteredGames.length
+    : serverPage.items
+  const totalPages = useLocalPagination
+    ? Math.ceil(filteredGames.length / PAGE_SIZE)
+    : serverPage.pages
+  const visibleGames = useLocalPagination
+    ? filteredGames.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    : serverPage.data
+  const currentError = error || (useLocalPagination ? '' : pageError)
+  const resultUpdating = !useLocalPagination && updating
 
   const clearFilters = () => {
     setSearch('')
@@ -75,11 +127,26 @@ const List = ({ favoritesOnly = false }) => {
     setPage(1)
   }
 
+  const handleFavoriteSaved = (id, favorite) => {
+    setGames((current) =>
+      current.map((game) => (game.id === id ? { ...game, favorite } : game)),
+    )
+    setServerPage((current) => ({
+      ...current,
+      data: current.data.map((game) =>
+        game.id === id ? { ...game, favorite } : game,
+      ),
+    }))
+  }
+
   const inputClass =
     'mt-1 w-full rounded-lg border border-purple-900 bg-zinc-900 px-3 py-2 text-white'
 
   return (
     <main className="min-h-screen bg-[#0b0b0f]">
+      <title>
+        {favoritesOnly ? 'Favoritos · WikiGame' : 'Juegos · WikiGame'}
+      </title>
       <div className="mx-auto max-w-5xl px-5 py-12">
         <h1 className="text-3xl font-bold text-white">
           {favoritesOnly ? 'Favoritos' : 'Juegos'}
@@ -100,16 +167,16 @@ const List = ({ favoritesOnly = false }) => {
           </div>
         )}
 
-        {!loading && error && (
+        {!loading && currentError && (
           <p
             role="alert"
             className="mt-8 rounded-lg border border-purple-900 p-5 text-gray-200"
           >
-            {error}
+            {currentError}
           </p>
         )}
 
-        {!loading && !error && games.length === 0 && (
+        {!loading && !currentError && games.length === 0 && (
           <p className="mt-8 rounded-lg border border-purple-900 p-5 text-gray-300">
             {favoritesOnly
               ? 'Todavía no hay juegos favoritos.'
@@ -117,13 +184,17 @@ const List = ({ favoritesOnly = false }) => {
           </p>
         )}
 
-        {!loading && !error && games.length > 0 && sourceGames.length === 0 && (
-          <p className="mt-8 rounded-lg border border-purple-900 p-5 text-gray-300">
-            Todavía no hay juegos favoritos. Puedes añadirlos desde el detalle.
-          </p>
-        )}
+        {!loading &&
+          !currentError &&
+          games.length > 0 &&
+          sourceGames.length === 0 && (
+            <p className="mt-8 rounded-lg border border-purple-900 p-5 text-gray-300">
+              Todavía no hay juegos favoritos. Puedes añadirlos desde el
+              detalle.
+            </p>
+          )}
 
-        {!loading && !error && sourceGames.length > 0 && (
+        {!loading && !currentError && sourceGames.length > 0 && (
           <>
             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-sm text-gray-300">
@@ -198,7 +269,9 @@ const List = ({ favoritesOnly = false }) => {
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-gray-400">
-                {filteredGames.length} de {sourceGames.length} juegos
+                {resultUpdating
+                  ? 'Actualizando resultados...'
+                  : `${totalItems} de ${sourceGames.length} juegos`}
               </p>
               <button
                 type="button"
@@ -209,7 +282,11 @@ const List = ({ favoritesOnly = false }) => {
               </button>
             </div>
 
-            {filteredGames.length === 0 ? (
+            {resultUpdating ? (
+              <p role="status" className="mt-8 text-gray-300">
+                Cargando página...
+              </p>
+            ) : totalItems === 0 ? (
               <p className="mt-8 rounded-lg border border-purple-900 p-5 text-gray-300">
                 No encontramos juegos con esos filtros.
               </p>
@@ -217,7 +294,11 @@ const List = ({ favoritesOnly = false }) => {
               <>
                 <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {visibleGames.map((game) => (
-                    <GameCard key={game.id} game={game} />
+                    <GameCard
+                      key={game.id}
+                      game={game}
+                      onFavoriteSaved={handleFavoriteSaved}
+                    />
                   ))}
                 </div>
                 {totalPages > 1 && (
