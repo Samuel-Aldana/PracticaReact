@@ -8,3 +8,14 @@ export const createGame = async (game) => {
   if (!response.ok) throw new Error('No se pudo guardar el juego')
   return response.json()
 }
+
+export const updateGame = async (id, game) => {
+  const response = await fetch(`/api/games/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(game),
+  })
+
+  if (!response.ok) throw new Error('No se pudo actualizar el juego')
+  return response.json()
+}

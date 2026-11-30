@@ -1,6 +1,6 @@
 # WikiGame
 
-WikiGame es un catálogo de videojuegos hecho con React. Reúne información de juegos y sus desbloqueables; permite consultar la portada, el listado y el detalle, y añadir juegos con sus pasos y formas de pago. La aplicación usa `games.json` como base de datos simulada mediante JSON Server.
+WikiGame es un catálogo de videojuegos hecho con React. Reúne información de juegos y sus desbloqueables; permite consultar la portada, el listado y el detalle, y añadir y editar juegos con sus pasos y formas de pago. La aplicación usa `games.json` como base de datos simulada mediante JSON Server.
 
 ## Instalar y ejecutar
 
@@ -8,7 +8,7 @@ WikiGame es un catálogo de videojuegos hecho con React. Reúne información de 
 2. En una terminal, ejecuta `npm run server` para iniciar la API en `http://localhost:5000/games`.
 3. En otra terminal, ejecuta `npm run dev` y abre `http://localhost:3000`.
 
-La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ruta a JSON Server. 
+La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ruta a JSON Server.
 
 ## Requisitos de la actividad
 
@@ -17,7 +17,7 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - [x] RF-03: listado con carga, error, estado vacío y descripción expandible.
 - [x] RF-04: detalle con ruta dinámica, `loader`, datos del juego, autor, desbloqueables y pasos.
 - [x] RF-05: formulario controlado para crear juegos con autor, desbloqueables, pasos y opciones de pago.
-- [ ] RF-06: editar juegos existentes.
+- [x] RF-06: editar juegos desde el detalle con datos precargados y guardar mediante `PUT`.
 - [ ] RF-07: eliminar juegos con confirmación.
 - [ ] RF-08: el detalle ya muestra un error para un ID inexistente; falta completar la página 404 general.
 - [ ] RF-09: revisión de diseño responsivo.
@@ -36,7 +36,7 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - El listado calcula los resultados filtrados a partir de la lista original. El filtro de acceso revisa `paymentOptions`: sin opciones es gratis, `isPremium: false` es moneda del juego y `isPremium: true` es dinero real. La paginación actual muestra seis resultados por página después de filtrar.
 - El detalle usa un `loader` de React Router para pedir un juego por su `id`. Si la API responde con error, `errorElement` muestra un mensaje y un enlace de regreso.
 - Cada desbloqueable muestra sus propios pasos y las formas de pago guardadas en `paymentOptions`; las cantidades se presentan con su moneda.
-- El formulario de creación usa campos controlados. Cada desbloqueable tiene sus propios pasos y puede tener varios pagos: moneda del juego o dinero real. Si no se añade ningún pago, se guarda como gratis. Las cantidades y el año se convierten a número; los identificadores de las filas solo se usan en el formulario y no se envían a la API. El formulario agrega `favorite: false` y `createdAt`, y solo navega al detalle cuando la API confirma que guardó el juego.
+- El mismo formulario sirve para crear y editar. En edición, el `loader` carga los datos antes de mostrarlo; al guardar se usa `PUT` y se conservan `id`, `favorite` y `createdAt`. Cada desbloqueable tiene sus propios pasos y puede tener varios pagos, cada uno con varios recursos o monedas. Si no se añade ningún pago, se guarda como gratis. Las cantidades y el año se convierten a número; los identificadores de las filas solo se usan en el formulario y no se envían a la API. El formulario solo navega al detalle cuando la API confirma que guardó el juego.
 - Favoritos y retos de React 19 están pendientes; aquí se explicará su implementación cuando estén terminados.
 
 ## Capturas de pantalla

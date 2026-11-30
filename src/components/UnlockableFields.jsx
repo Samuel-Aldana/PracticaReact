@@ -145,8 +145,9 @@ const UnlockableFields = ({
                 {
                   id: crypto.randomUUID(),
                   type: 'game',
-                  amount: '',
-                  currency: '',
+                  requirements: [
+                    { id: crypto.randomUUID(), amount: '', currency: '' },
+                  ],
                 },
               ],
             })
@@ -185,7 +186,7 @@ const UnlockableFields = ({
                 Quitar
               </button>
             </div>
-            <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            <div className="mt-3">
               <label
                 htmlFor={`payment-type-${option.id}`}
                 className="text-sm text-gray-300"
@@ -203,40 +204,90 @@ const UnlockableFields = ({
                   <option value="real">Dinero real</option>
                 </select>
               </label>
-              <label
-                htmlFor={`payment-amount-${option.id}`}
-                className="text-sm text-gray-300"
+            </div>
+            <div className="mt-4 space-y-3">
+              {option.requirements.map((requirement, requirementIndex) => (
+                <div
+                  key={requirement.id}
+                  className="flex flex-wrap items-end gap-3"
+                >
+                  <label
+                    htmlFor={`payment-amount-${requirement.id}`}
+                    className="min-w-28 flex-1 text-sm text-gray-300"
+                  >
+                    Cantidad {requirementIndex + 1}
+                    <input
+                      id={`payment-amount-${requirement.id}`}
+                      type="number"
+                      min="0.01"
+                      step="any"
+                      value={requirement.amount}
+                      onChange={(event) =>
+                        changePayment(option.id, {
+                          requirements: option.requirements.map((item) =>
+                            item.id === requirement.id
+                              ? { ...item, amount: event.target.value }
+                              : item,
+                          ),
+                        })
+                      }
+                      required
+                      className={inputClass}
+                    />
+                  </label>
+                  <label
+                    htmlFor={`payment-currency-${requirement.id}`}
+                    className="min-w-28 flex-1 text-sm text-gray-300"
+                  >
+                    Moneda o recurso
+                    <input
+                      id={`payment-currency-${requirement.id}`}
+                      value={requirement.currency}
+                      onChange={(event) =>
+                        changePayment(option.id, {
+                          requirements: option.requirements.map((item) =>
+                            item.id === requirement.id
+                              ? { ...item, currency: event.target.value }
+                              : item,
+                          ),
+                        })
+                      }
+                      placeholder={option.type === 'game' ? 'Geo' : 'COP'}
+                      required
+                      className={inputClass}
+                    />
+                  </label>
+                  {option.requirements.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        changePayment(option.id, {
+                          requirements: option.requirements.filter(
+                            (item) => item.id !== requirement.id,
+                          ),
+                        })
+                      }
+                      className="pb-2 text-sm text-red-300 hover:text-red-200"
+                    >
+                      Quitar recurso
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  changePayment(option.id, {
+                    requirements: [
+                      ...option.requirements,
+                      { id: crypto.randomUUID(), amount: '', currency: '' },
+                    ],
+                  })
+                }
+                className="text-sm text-purple-300 hover:text-purple-200"
               >
-                Cantidad
-                <input
-                  id={`payment-amount-${option.id}`}
-                  type="number"
-                  min="0.01"
-                  step="any"
-                  value={option.amount}
-                  onChange={(event) =>
-                    changePayment(option.id, { amount: event.target.value })
-                  }
-                  required
-                  className={inputClass}
-                />
-              </label>
-              <label
-                htmlFor={`payment-currency-${option.id}`}
-                className="text-sm text-gray-300"
-              >
-                Moneda
-                <input
-                  id={`payment-currency-${option.id}`}
-                  value={option.currency}
-                  onChange={(event) =>
-                    changePayment(option.id, { currency: event.target.value })
-                  }
-                  placeholder={option.type === 'game' ? 'Geo' : 'COP'}
-                  required
-                  className={inputClass}
-                />
-              </label>
+                + Añadir recurso
+              </button>
             </div>
           </div>
         ))}

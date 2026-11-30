@@ -8,6 +8,7 @@ import List from './pages/List'
 import GameDetail from './pages/GameDetail'
 import GameError from './pages/GameError'
 import AddGame from './pages/AddGame'
+import EditGame from './pages/EditGame'
 
 const gameLoader = async ({ params }) => {
   const response = await fetch(`/api/games/${params.id}`)
@@ -30,6 +31,12 @@ const router = createBrowserRouter([
       },
       { path: 'games', element: <List /> },
       { path: 'games/add', element: <AddGame /> },
+      {
+        path: 'games/edit/:id',
+        element: <EditGame />,
+        loader: gameLoader,
+        errorElement: <GameError />,
+      },
       {
         path: 'games/detalle/:id',
         element: <GameDetail />,

@@ -426,6 +426,36 @@
         "bio": "Diseñador de videojuegos estadounidense que dirigió la creación y el lanzamiento inicial del shooter competitivo.",
         "company": "Riot Games"
       }
+    },
+    {
+      "title": "prueba",
+      "category": "preuba",
+      "difficulty": "Media",
+      "releaseYear": 1950,
+      "mode": "Un jugador",
+      "gameType": "Juego con campaña",
+      "description": "asd",
+      "unlockables": [
+        {
+          "name": "asd",
+          "accessType": "Gratis",
+          "location": "ads",
+          "purpose": "asd",
+          "steps": [
+            "asd"
+          ],
+          "paymentOptions": []
+        }
+      ],
+      "favorite": false,
+      "createdAt": "2026-11-30T03:56:00.123Z",
+      "author": {
+        "name": "asd",
+        "company": "asd",
+        "bio": "ads"
+      },
+      "id": "3chEp6ReasQ"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
