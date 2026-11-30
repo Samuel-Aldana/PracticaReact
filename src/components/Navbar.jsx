@@ -16,8 +16,11 @@ const Navbar = () => {
           <NavLink to="/" end className={linkClass}>
             Inicio
           </NavLink>
-          <NavLink to="/games" className={linkClass}>
+          <NavLink to="/games" end className={linkClass}>
             Juegos
+          </NavLink>
+          <NavLink to="/games/add" className={linkClass}>
+            Añadir
           </NavLink>
         </div>
       </div>
