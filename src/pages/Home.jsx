@@ -1,11 +1,13 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import Hero from '../components/Hero'
 import Card from '../components/Card'
 import { useEffect } from 'react'
 import { useState } from 'react'
 
 const Home = () => {
+  const navigate = useNavigate()
   const [games, setGames] = useState([])
+  const [search, setSearch] = useState('')
   useEffect(() => {
     fetch('/api/games')
       .then((response) => response.json())
@@ -19,6 +21,35 @@ const Home = () => {
       <title>Inicio · WikiGame</title>
       <div className="mx-auto max-w-5xl px-5 pb-16">
         <Hero />
+
+        <form
+          className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const title = search.trim()
+            navigate(
+              title ? `/games?search=${encodeURIComponent(title)}` : '/games',
+            )
+          }}
+        >
+          <label htmlFor="home-search" className="flex-1 text-sm text-gray-300">
+            Buscar un juego por título
+            <input
+              id="home-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Ejemplo: Hollow Knight"
+              className="mt-1 w-full rounded-lg border border-purple-900 bg-zinc-900 px-3 py-2 text-white"
+            />
+          </label>
+          <button
+            type="submit"
+            className="rounded-lg bg-purple-700 px-5 py-2 font-semibold text-white hover:bg-purple-600"
+          >
+            Buscar
+          </button>
+        </form>
 
         <section className="grid gap-5 md:grid-cols-2">
           <Card>

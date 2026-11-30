@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { ClipLoader } from 'react-spinners'
 import GameCard from '../components/GameCard'
 
@@ -17,6 +18,7 @@ const matchesAccess = (game, access) => {
 }
 
 const List = ({ favoritesOnly = false }) => {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [games, setGames] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -27,7 +29,7 @@ const List = ({ favoritesOnly = false }) => {
     items: 0,
     pages: 1,
   })
-  const [search, setSearch] = useState('')
+  const search = searchParams.get('search') ?? ''
   const [category, setCategory] = useState('Todas')
   const [difficulty, setDifficulty] = useState('Todas')
   const [access, setAccess] = useState('all')
@@ -120,7 +122,7 @@ const List = ({ favoritesOnly = false }) => {
   const resultUpdating = !useLocalPagination && updating
 
   const clearFilters = () => {
-    setSearch('')
+    setSearchParams({}, { replace: true })
     setCategory('Todas')
     setDifficulty('Todas')
     setAccess('all')
@@ -204,7 +206,10 @@ const List = ({ favoritesOnly = false }) => {
                   className={inputClass}
                   value={search}
                   onChange={(event) => {
-                    setSearch(event.target.value)
+                    const value = event.target.value
+                    setSearchParams(value ? { search: value } : {}, {
+                      replace: true,
+                    })
                     setPage(1)
                   }}
                   placeholder="Nombre del juego"

@@ -21,7 +21,7 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - [x] RF-07: eliminar juegos desde el detalle con confirmación, mensaje y regreso al listado.
 - [x] RF-08: página 404 general y error para el ID inexistente en detalle o edición.
 - [x] RF-09: diseño adaptable con navegación y columnas que se ajustan al ancho de pantalla; comprobación visual manual pendiente.
-- [x] RF-10: búsqueda por título y filtros combinados por categoría, dificultad y acceso a desbloqueables.
+- [x] RF-10: búsqueda por título visible desde la portada y filtros combinados por categoría, dificultad y acceso a desbloqueables en el listado.
 - [x] RF-11: filas dinámicas para desbloqueables, pasos y opciones de pago.
 - [x] RF-12: favoritos guardados en JSON Server y página para consultarlos.
 - [x] RF-13: validación con mensajes junto a los campos del formulario.
@@ -38,6 +38,7 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - Se conservó el nombre `games.json` para la base de datos y la colección se llama `games`.
 - Los pasos se guardan dentro de cada desbloqueable. Las opciones de pago guardan cantidades numéricas y el nombre de su moneda.
 - La portada copia la lista de juegos, la ordena por `createdAt` y toma los tres más recientes sin modificar el estado original.
+- La portada tiene un buscador controlado. Al enviarlo, abre `/games?search=...`; el listado lee ese parámetro y permite seguir cambiando el texto sin perder el filtro al recargar.
 - El listado general pide páginas de seis juegos a JSON Server. El servidor aplica la búsqueda por título, categoría y dificultad, y devuelve el total de resultados. Favoritos filtra primero los juegos con `favorite: true` y después pagina esa lista en el navegador. El filtro de acceso también usa paginación local porque revisa `paymentOptions` dentro de listas anidadas: sin opciones es gratis, `isPremium: false` es moneda del juego y `isPremium: true` es dinero real.
 - El detalle usa un `loader` de React Router para pedir un juego por su `id`. Si la API responde con error, `errorElement` muestra un mensaje y un enlace de regreso.
 - Cada desbloqueable muestra sus propios pasos y las formas de pago guardadas en `paymentOptions`; las cantidades se presentan con su moneda.
@@ -70,7 +71,7 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 
 1. Inicia la API con `npm run server` y la aplicación con `npm run dev` en terminales separadas.
 2. Abre `/games`: deben aparecer seis tarjetas en la primera página y las restantes al pulsar **Siguiente**. En la pestaña Red del navegador, comprueba que la petición contiene `_page=2` y `_per_page=6`.
-3. Busca un título y cambia categoría o dificultad: el total y las páginas deben actualizarse. Prueba también el filtro de acceso y `/games/favorite`.
+3. Escribe `Hollow` en el buscador de la portada y pulsa **Buscar**: debe abrir `/games?search=Hollow` y mostrar solo los títulos coincidentes. Cambia categoría o dificultad: el total y las páginas deben actualizarse. Prueba también el filtro de acceso y `/games/favorite`.
 4. En las herramientas del navegador, prueba anchos de 360, 768 y 1280 píxeles en portada, listado, detalle y formulario. El contenido debe caber sin desplazamiento horizontal.
 5. En una tarjeta o en el detalle, pulsa el corazón: debe cambiar antes de que termine el `PATCH`. Si el servidor falla, debe volver a su estado anterior. En `/games/favorite` solo deben verse los juegos con `favorite: true`.
 6. Navega por las páginas y mira el título de la pestaña. En el formulario vacío, pulsa **Guardar juego**: el foco debe saltar al primer campo con error.
@@ -116,3 +117,8 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 
 - Al intentar guardar referencias dinámicas de todos los campos, ESLint marcó `Cannot access refs during render`. Esa forma de registrar los campos complicaba el formulario.
 - Para corregirlo, el componente `Input` recibe directamente el `ref` del título. El formulario usa su propio `ref` para encontrar y enfocar los demás campos inválidos, sin guardar una referencia por cada fila dinámica. Después de este cambio, `npm run lint` termina sin errores.
+
+### Buscador difícil de encontrar
+
+- Al inicio, la búsqueda por título estaba dentro de `/games`, pero la portada no tenía un buscador visible. Al entrar a la página principal parecía que esa función faltaba.
+- Para corregirlo, añadí el campo de búsqueda a la portada. Al enviarlo, abre el listado con el título en la URL; el listado lee ese valor, muestra los resultados y permite modificar la búsqueda allí mismo.
