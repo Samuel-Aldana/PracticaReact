@@ -1,3 +1,43 @@
+# WikiGame
+
+WikiGame es un catálogo de videojuegos hecho con React. Reúne información de juegos y sus desbloqueables; por ahora permite consultar la portada y el listado. La aplicación usa `games.json` como base de datos simulada mediante JSON Server.
+
+## Instalar y ejecutar
+
+1. Instala las dependencias con `npm install` dentro de la carpeta del proyecto.
+2. En una terminal, ejecuta `npm run server` para iniciar la API en `http://localhost:5000/games`.
+3. En otra terminal, ejecuta `npm run dev` y abre `http://localhost:3000`.
+
+La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ruta a JSON Server. Para comprobar el proyecto, ejecuta `npm run lint` y `npm run build`.
+
+## Requisitos de la actividad
+
+- [x] RF-01: layout con navegación y enlace activo.
+- [x] RF-02: portada con `Hero`, tarjetas reutilizables y tres juegos recientes.
+- [x] RF-03: listado con carga, error, estado vacío y descripción expandible.
+- [ ] RF-04: detalle de cada juego con ruta dinámica y `loader`.
+- [ ] RF-05: crear juegos desde un formulario.
+- [ ] RF-06: editar juegos existentes.
+- [ ] RF-07: eliminar juegos con confirmación.
+- [ ] RF-08: página 404 completa y error para un ID inexistente.
+- [ ] RF-09: revisión de diseño responsivo.
+- [ ] RF-10 a RF-14: búsqueda, filtros, listas dinámicas, favoritos, validación y paginación.
+- [ ] Retos opcionales de React 19.
+
+## Decisiones técnicas
+
+- Se conservó el nombre `games.json` para la base de datos y la colección se llama `games`.
+- Los pasos se guardan dentro de cada desbloqueable. Las opciones de pago guardan cantidades numéricas y el nombre de su moneda.
+- La portada copia la lista de juegos, la ordena por `createdAt` y toma los tres más recientes sin modificar el estado original.
+- Favoritos y retos de React 19 están pendientes; aquí se explicará su implementación cuando estén terminados.
+
+## Capturas de pantalla
+
+- [ ] Portada.
+- [ ] Listado.
+- [ ] Detalle.
+- [ ] Formulario.
+
 ## Problemas encontrados y cómo los resolví
 
 ### Modelo de datos de los videojuegos
