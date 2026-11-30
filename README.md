@@ -18,8 +18,8 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - [x] RF-04: detalle con ruta dinámica, `loader`, datos del juego, autor, desbloqueables y pasos.
 - [x] RF-05: formulario controlado para crear juegos con autor, desbloqueables, pasos y opciones de pago.
 - [x] RF-06: editar juegos desde el detalle con datos precargados y guardar mediante `PUT`.
-- [ ] RF-07: eliminar juegos con confirmación.
-- [ ] RF-08: el detalle ya muestra un error para un ID inexistente; falta completar la página 404 general.
+- [x] RF-07: eliminar juegos desde el detalle con confirmación, mensaje y regreso al listado.
+- [x] RF-08: página 404 general y error para el ID inexistente en detalle o edición.
 - [ ] RF-09: revisión de diseño responsivo.
 - [x] RF-10: búsqueda por título y filtros combinados por categoría, dificultad y acceso a desbloqueables.
 - [x] RF-11: filas dinámicas para desbloqueables, pasos y opciones de pago.
@@ -37,6 +37,7 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - El detalle usa un `loader` de React Router para pedir un juego por su `id`. Si la API responde con error, `errorElement` muestra un mensaje y un enlace de regreso.
 - Cada desbloqueable muestra sus propios pasos y las formas de pago guardadas en `paymentOptions`; las cantidades se presentan con su moneda.
 - El mismo formulario sirve para crear y editar. En edición, el `loader` carga los datos antes de mostrarlo; al guardar se usa `PUT` y se conservan `id`, `favorite` y `createdAt`. Cada desbloqueable tiene sus propios pasos y puede tener varios pagos, cada uno con varios recursos o monedas. Si no se añade ningún pago, se guarda como gratis. Las cantidades y el año se convierten a número; los identificadores de las filas solo se usan en el formulario y no se envían a la API. El formulario solo navega al detalle cuando la API confirma que guardó el juego.
+- El botón de eliminar pide confirmación antes de enviar `DELETE`. Si el servidor confirma, aparece un aviso y se vuelve al listado, que solicita los juegos actualizados. Si falla, el detalle permanece abierto y muestra el error.
 - Favoritos y retos de React 19 están pendientes; aquí se explicará su implementación cuando estén terminados.
 
 ## Capturas de pantalla

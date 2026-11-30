@@ -19,3 +19,8 @@ export const updateGame = async (id, game) => {
   if (!response.ok) throw new Error('No se pudo actualizar el juego')
   return response.json()
 }
+
+export const deleteGame = async (id) => {
+  const response = await fetch(`/api/games/${id}`, { method: 'DELETE' })
+  if (!response.ok) throw new Error('No se pudo eliminar el juego')
+}
