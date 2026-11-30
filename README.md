@@ -21,7 +21,11 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - [ ] RF-07: eliminar juegos con confirmación.
 - [ ] RF-08: página 404 completa y error para un ID inexistente.
 - [ ] RF-09: revisión de diseño responsivo.
-- [ ] RF-10 a RF-14: búsqueda, filtros, listas dinámicas, favoritos, validación y paginación.
+- [x] RF-10: búsqueda por título y filtros combinados por categoría, dificultad y acceso a desbloqueables.
+- [ ] RF-11: filas dinámicas para desbloqueables y pasos.
+- [ ] RF-12: favoritos persistentes.
+- [ ] RF-13: validación con mensajes junto a los campos.
+- [ ] RF-14: hay paginación local después de filtrar; falta conectarla a `_page` y `_per_page` de JSON Server.
 - [ ] Retos opcionales de React 19.
 
 ## Decisiones técnicas
@@ -29,6 +33,7 @@ La aplicación solicita los datos a `/api/games`. El proxy de Vite envía esa ru
 - Se conservó el nombre `games.json` para la base de datos y la colección se llama `games`.
 - Los pasos se guardan dentro de cada desbloqueable. Las opciones de pago guardan cantidades numéricas y el nombre de su moneda.
 - La portada copia la lista de juegos, la ordena por `createdAt` y toma los tres más recientes sin modificar el estado original.
+- El listado calcula los resultados filtrados a partir de la lista original. El filtro de acceso revisa `paymentOptions`: sin opciones es gratis, `isPremium: false` es moneda del juego y `isPremium: true` es dinero real. La paginación actual muestra seis resultados por página después de filtrar.
 - Favoritos y retos de React 19 están pendientes; aquí se explicará su implementación cuando estén terminados.
 
 ## Capturas de pantalla
