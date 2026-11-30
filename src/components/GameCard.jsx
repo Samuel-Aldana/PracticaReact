@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import Card from './Card'
 
 const GameCard = ({ game }) => {
@@ -31,6 +32,12 @@ const GameCard = ({ game }) => {
           {expanded ? 'Ver menos' : 'Ver más'}
         </button>
       )}
+      <Link
+        to={`/games/detalle/${game.id}`}
+        className="mt-4 block font-semibold text-purple-400 hover:text-purple-300"
+      >
+        Ver detalle →
+      </Link>
     </Card>
   )
 }

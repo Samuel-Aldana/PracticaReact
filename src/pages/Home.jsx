@@ -54,6 +54,12 @@ const Home = () => {
                 <h3>{game.title}</h3>
                 <p>{game.category}</p>
                 <p className="mt-2">Dificultad: {game.difficulty}</p>
+                <Link
+                  to={`/games/detalle/${game.id}`}
+                  className="mt-3 block font-semibold text-purple-400 hover:text-purple-300"
+                >
+                  Ver detalle →
+                </Link>
               </Card>
             ))}
           </div>

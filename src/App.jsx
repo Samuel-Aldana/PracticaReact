@@ -5,6 +5,18 @@ import MainLayout from './layouts/MainLayout'
 import NotFound from './pages/NotFound'
 import Home from './pages/Home'
 import List from './pages/List'
+import GameDetail from './pages/GameDetail'
+import GameError from './pages/GameError'
+
+const gameLoader = async ({ params }) => {
+  const response = await fetch(`/api/games/${params.id}`)
+  if (!response.ok) {
+    throw new Response('No se pudo cargar el juego', {
+      status: response.status,
+    })
+  }
+  return response.json()
+}
 
 const router = createBrowserRouter([
   {
@@ -16,6 +28,12 @@ const router = createBrowserRouter([
         element: <Home />,
       },
       { path: 'games', element: <List /> },
+      {
+        path: 'games/detalle/:id',
+        element: <GameDetail />,
+        loader: gameLoader,
+        errorElement: <GameError />,
+      },
       { path: '*', element: <NotFound /> },
     ],
   },
