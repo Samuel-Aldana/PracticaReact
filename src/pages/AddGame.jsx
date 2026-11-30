@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
+import UnlockableFields from '../components/UnlockableFields'
 import { createGame } from '../services/gamesApi'
 
 const initialForm = {
@@ -11,10 +12,6 @@ const initialForm = {
   mode: 'Un jugador',
   gameType: 'Juego con campaña',
   description: '',
-  unlockName: '',
-  unlockLocation: '',
-  unlockPurpose: '',
-  unlockSteps: '',
   authorName: '',
   authorCompany: '',
   authorBio: '',
@@ -23,9 +20,27 @@ const initialForm = {
 const inputClass =
   'mt-1 w-full rounded-lg border border-purple-900 bg-zinc-900 px-3 py-2 text-white'
 
+const newUnlockable = () => ({
+  id: crypto.randomUUID(),
+  name: '',
+  location: '',
+  purpose: '',
+  steps: [{ id: crypto.randomUUID(), text: '' }],
+  paymentOptions: [],
+})
+
+const accessTypeFor = (options) => {
+  if (options.length === 0) return 'Gratis'
+  const hasReal = options.some((option) => option.type === 'real')
+  const hasGame = options.some((option) => option.type === 'game')
+  if (hasReal && hasGame) return 'Gratis (moneda del juego) o de pago'
+  return hasReal ? 'De pago' : 'Gratis (moneda del juego)'
+}
+
 const AddGame = () => {
   const navigate = useNavigate()
   const [form, setForm] = useState(initialForm)
+  const [unlockables, setUnlockables] = useState(() => [newUnlockable()])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -33,16 +48,20 @@ const AddGame = () => {
     setForm({ ...form, [event.target.name]: event.target.value })
   }
 
+  const updateUnlockable = (id, changes) => {
+    setUnlockables((current) =>
+      current.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+    )
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
 
-    const steps = form.unlockSteps
-      .split('\n')
-      .map((step) => step.trim())
-      .filter(Boolean)
-    if (steps.length === 0) {
-      setError('Escribe al menos un paso para el desbloqueable.')
+    if (
+      unlockables.some((item) => item.steps.some((step) => !step.text.trim()))
+    ) {
+      setError('Cada paso debe tener una descripción.')
       return
     }
 
@@ -54,16 +73,22 @@ const AddGame = () => {
       mode: form.mode,
       gameType: form.gameType,
       description: form.description.trim(),
-      unlockables: [
-        {
-          name: form.unlockName.trim(),
-          accessType: 'Gratis',
-          location: form.unlockLocation.trim(),
-          paymentOptions: [],
-          purpose: form.unlockPurpose.trim(),
-          steps,
-        },
-      ],
+      unlockables: unlockables.map((item) => ({
+        name: item.name.trim(),
+        accessType: accessTypeFor(item.paymentOptions),
+        location: item.location.trim(),
+        purpose: item.purpose.trim(),
+        steps: item.steps.map((step) => step.text.trim()),
+        paymentOptions: item.paymentOptions.map((option) => ({
+          isPremium: option.type === 'real',
+          requirements: [
+            {
+              amount: Number(option.amount),
+              currency: option.currency.trim(),
+            },
+          ],
+        })),
+      })),
       favorite: false,
       createdAt: new Date().toISOString(),
       author: {
@@ -181,7 +206,10 @@ const AddGame = () => {
                 </select>
               </label>
             </div>
-            <label htmlFor="description" className="mt-4 block text-sm text-gray-300">
+            <label
+              htmlFor="description"
+              className="mt-4 block text-sm text-gray-300"
+            >
               Descripción
               <textarea
                 id="description"
@@ -195,62 +223,29 @@ const AddGame = () => {
             </label>
           </section>
 
-          <section className="rounded-xl border border-purple-900 bg-zinc-900 p-6">
-            <h2 className="text-xl font-bold text-white">
-              Primer desbloqueable
-            </h2>
-            <p className="mt-2 mb-5 text-sm text-gray-400">
-              En este paso se registra un desbloqueable gratis.
-            </p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label htmlFor="unlockName" className="text-sm text-gray-300">
-                Nombre
-                <input
-                  id="unlockName"
-                  name="unlockName"
-                  value={form.unlockName}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </label>
-              <label htmlFor="unlockLocation" className="text-sm text-gray-300">
-                Dónde se consigue
-                <input
-                  id="unlockLocation"
-                  name="unlockLocation"
-                  value={form.unlockLocation}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </label>
-            </div>
-            <label htmlFor="unlockPurpose" className="mt-4 block text-sm text-gray-300">
-              Para qué sirve
-              <textarea
-                id="unlockPurpose"
-                name="unlockPurpose"
-                value={form.unlockPurpose}
-                onChange={handleChange}
-                required
-                rows="3"
-                className={inputClass}
-              />
-            </label>
-            <label htmlFor="unlockSteps" className="mt-4 block text-sm text-gray-300">
-              Pasos para conseguirlo, uno por línea
-              <textarea
-                id="unlockSteps"
-                name="unlockSteps"
-                value={form.unlockSteps}
-                onChange={handleChange}
-                required
-                rows="4"
-                className={inputClass}
-              />
-            </label>
-          </section>
+          {unlockables.map((item, index) => (
+            <UnlockableFields
+              key={item.id}
+              unlockable={item}
+              number={index + 1}
+              canRemove={unlockables.length > 1}
+              onChange={(changes) => updateUnlockable(item.id, changes)}
+              onRemove={() =>
+                setUnlockables((current) =>
+                  current.filter((unlockable) => unlockable.id !== item.id),
+                )
+              }
+            />
+          ))}
+          <button
+            type="button"
+            onClick={() =>
+              setUnlockables((current) => [...current, newUnlockable()])
+            }
+            className="text-sm font-semibold text-purple-300 hover:text-purple-200"
+          >
+            + Añadir desbloqueable
+          </button>
 
           <section className="rounded-xl border border-purple-900 bg-zinc-900 p-6">
             <h2 className="mb-5 text-xl font-bold text-white">Autor</h2>
@@ -278,7 +273,10 @@ const AddGame = () => {
                 />
               </label>
             </div>
-            <label htmlFor="authorBio" className="mt-4 block text-sm text-gray-300">
+            <label
+              htmlFor="authorBio"
+              className="mt-4 block text-sm text-gray-300"
+            >
               Biografía
               <textarea
                 id="authorBio"
